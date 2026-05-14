@@ -40,7 +40,7 @@ function chatling_ai_inject_script() {
 	// Output is intentionally raw script tags — this is the vendor-required embed format.
 	echo "\n<!-- Chatling AI -->\n";
 	echo '<script>window.chtlConfig = { chatbotId: "' . esc_js( $bot_id ) . '" }</script>' . "\n";
-	echo '<script async data-id="chatling" id="chatling-embed-script" type="text/javascript" src="https://chatling.ai/js/embed.js"></script>' . "\n";
+	echo '<script async data-id="' . esc_attr( $bot_id ) . '" id="chtl-script" type="text/javascript" src="https://chatling.ai/js/embed.js"></script>' . "\n";
 	echo "<!-- / Chatling AI -->\n\n";
 }
 add_action( 'wp_footer', 'chatling_ai_inject_script' );
