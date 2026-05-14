@@ -8,6 +8,10 @@ jobs:
   zip:
     name: Build & attach plugin zip
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 
     steps:
       - name: Checkout
@@ -15,7 +19,7 @@ jobs:
 
       - name: Set zip filename
         id: vars
-        run: echo "ZIP_NAME=chatling-ai-${{ github.event.release.tag_name }}.zip" >> "$GITHUB_OUTPUT"
+        run: echo "ZIP_NAME=chatling-wp-${{ github.event.release.tag_name }}.zip" >> "$GITHUB_OUTPUT"
 
       - name: Build zip
         run: |
