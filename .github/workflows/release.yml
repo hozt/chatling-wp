@@ -1,0 +1,31 @@
+name: Release
+
+on:
+  release:
+    types: [published]
+
+jobs:
+  zip:
+    name: Build & attach plugin zip
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set zip filename
+        id: vars
+        run: echo "ZIP_NAME=chatling-ai-${{ github.event.release.tag_name }}.zip" >> "$GITHUB_OUTPUT"
+
+      - name: Build zip
+        run: |
+          zip -r "${{ steps.vars.outputs.ZIP_NAME }}" . \
+            --exclude "*.git*" \
+            --exclude ".github/*" \
+            --exclude ".gitignore" \
+            --exclude "*.DS_Store"
+
+      - name: Upload zip to release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: ${{ steps.vars.outputs.ZIP_NAME }}
