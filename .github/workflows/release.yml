@@ -17,9 +17,20 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Set zip filename
+      - name: Set version and zip filename
         id: vars
-        run: echo "ZIP_NAME=chatling-wp-${{ github.event.release.tag_name }}.zip" >> "$GITHUB_OUTPUT"
+        run: |
+          VERSION="${{ github.event.release.tag_name }}"
+          VERSION="${VERSION#v}"
+          echo "VERSION=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "ZIP_NAME=chatling-wp-${{ github.event.release.tag_name }}.zip" >> "$GITHUB_OUTPUT"
+
+      - name: Bump version in plugin files
+        run: |
+          VERSION="${{ steps.vars.outputs.VERSION }}"
+          sed -i "s/^ \* Version:.*/ * Version:           $VERSION/" chatling-ai.php
+          sed -i "s/define( 'CHATLING_AI_VERSION', '.*' );/define( 'CHATLING_AI_VERSION', '$VERSION' );/" chatling-ai.php
+          sed -i "s/^Stable tag:.*/Stable tag:        $VERSION/" readme.txt
 
       - name: Build zip
         run: |
