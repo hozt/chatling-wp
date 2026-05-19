@@ -34,11 +34,15 @@ jobs:
 
       - name: Build zip
         run: |
-          zip -r "${{ steps.vars.outputs.ZIP_NAME }}" . \
-            --exclude "*.git*" \
-            --exclude ".github/*" \
-            --exclude ".gitignore" \
-            --exclude "*.DS_Store"
+          mkdir -p /tmp/chatling-ai
+          rsync -a \
+            --exclude='.git' \
+            --exclude='.github' \
+            --exclude='.gitignore' \
+            --exclude='.DS_Store' \
+            . /tmp/chatling-ai/
+          cd /tmp
+          zip -r "$GITHUB_WORKSPACE/${{ steps.vars.outputs.ZIP_NAME }}" chatling-ai
 
       - name: Upload zip to release
         uses: softprops/action-gh-release@v2
