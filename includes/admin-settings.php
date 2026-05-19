@@ -35,6 +35,7 @@ function chatling_ai_register_settings() {
 		)
 	);
 
+	// --- Chatbot section ---
 	add_settings_section(
 		'chatling_ai_main_section',
 		__( 'Chatbot Configuration', 'chatling-ai' ),
@@ -57,6 +58,38 @@ function chatling_ai_register_settings() {
 		'chatling-ai',
 		'chatling_ai_main_section'
 	);
+
+	// --- Teaser section ---
+	add_settings_section(
+		'chatling_ai_teaser_section',
+		__( 'Teaser Message', 'chatling-ai' ),
+		'chatling_ai_teaser_section_description',
+		'chatling-ai'
+	);
+
+	add_settings_field(
+		'chatling_ai_teaser_enabled',
+		__( 'Enable Teaser', 'chatling-ai' ),
+		'chatling_ai_field_teaser_enabled',
+		'chatling-ai',
+		'chatling_ai_teaser_section'
+	);
+
+	add_settings_field(
+		'chatling_ai_teaser_message',
+		__( 'Message', 'chatling-ai' ),
+		'chatling_ai_field_teaser_message',
+		'chatling-ai',
+		'chatling_ai_teaser_section'
+	);
+
+	add_settings_field(
+		'chatling_ai_teaser_delay',
+		__( 'Delay (seconds)', 'chatling-ai' ),
+		'chatling_ai_field_teaser_delay',
+		'chatling-ai',
+		'chatling_ai_teaser_section'
+	);
 }
 add_action( 'admin_init', 'chatling_ai_register_settings' );
 
@@ -69,14 +102,17 @@ add_action( 'admin_init', 'chatling_ai_register_settings' );
 function chatling_ai_sanitize_options( $input ) {
 	$output = array();
 
-	$output['enabled']    = ! empty( $input['enabled'] ) ? 1 : 0;
-	$output['chatbot_id'] = isset( $input['chatbot_id'] ) ? sanitize_text_field( $input['chatbot_id'] ) : '';
+	$output['enabled']        = ! empty( $input['enabled'] ) ? 1 : 0;
+	$output['chatbot_id']     = isset( $input['chatbot_id'] ) ? sanitize_text_field( $input['chatbot_id'] ) : '';
+	$output['teaser_enabled'] = ! empty( $input['teaser_enabled'] ) ? 1 : 0;
+	$output['teaser_message'] = isset( $input['teaser_message'] ) ? sanitize_textarea_field( $input['teaser_message'] ) : '';
+	$output['teaser_delay']   = isset( $input['teaser_delay'] ) ? absint( $input['teaser_delay'] ) : 3;
 
 	return $output;
 }
 
 /**
- * Section description callback.
+ * Chatbot section description.
  */
 function chatling_ai_section_description() {
 	echo '<p>' . wp_kses(
@@ -96,7 +132,14 @@ function chatling_ai_section_description() {
 }
 
 /**
- * Render the Enable/Disable toggle field.
+ * Teaser section description.
+ */
+function chatling_ai_teaser_section_description() {
+	echo '<p>' . esc_html__( 'Show a small dismissible speech bubble above the chat button to draw visitors\' attention. Once closed, it will not reappear for the same visitor.', 'chatling-ai' ) . '</p>';
+}
+
+/**
+ * Render the Enable/Disable chatbot toggle.
  */
 function chatling_ai_field_enabled() {
 	$options = get_option( 'chatling_ai_options', array() );
@@ -116,7 +159,7 @@ function chatling_ai_field_enabled() {
 }
 
 /**
- * Render the Chatbot ID text field.
+ * Render the Chatbot ID field.
  */
 function chatling_ai_field_chatbot_id() {
 	$options    = get_option( 'chatling_ai_options', array() );
@@ -132,6 +175,68 @@ function chatling_ai_field_chatbot_id() {
 	/>
 	<p class="description">
 		<?php esc_html_e( 'Your unique Chatbot ID from the Chatling.ai embed snippet (the value of chatbotId).', 'chatling-ai' ); ?>
+	</p>
+	<?php
+}
+
+/**
+ * Render the teaser enable toggle.
+ */
+function chatling_ai_field_teaser_enabled() {
+	$options = get_option( 'chatling_ai_options', array() );
+	$enabled = ! empty( $options['teaser_enabled'] );
+	?>
+	<label for="chatling_ai_teaser_enabled">
+		<input
+			type="checkbox"
+			id="chatling_ai_teaser_enabled"
+			name="chatling_ai_options[teaser_enabled]"
+			value="1"
+			<?php checked( $enabled ); ?>
+		/>
+		<?php esc_html_e( 'Show a teaser bubble above the chat button', 'chatling-ai' ); ?>
+	</label>
+	<?php
+}
+
+/**
+ * Render the teaser message textarea.
+ */
+function chatling_ai_field_teaser_message() {
+	$options = get_option( 'chatling_ai_options', array() );
+	$message = isset( $options['teaser_message'] ) ? $options['teaser_message'] : '';
+	?>
+	<textarea
+		id="chatling_ai_teaser_message"
+		name="chatling_ai_options[teaser_message]"
+		rows="3"
+		class="large-text"
+		placeholder="<?php esc_attr_e( 'Hi there! 👋 How can we help you today?', 'chatling-ai' ); ?>"
+	><?php echo esc_textarea( $message ); ?></textarea>
+	<p class="description">
+		<?php esc_html_e( 'Text displayed in the teaser bubble. Emoji are supported.', 'chatling-ai' ); ?>
+	</p>
+	<?php
+}
+
+/**
+ * Render the teaser delay field.
+ */
+function chatling_ai_field_teaser_delay() {
+	$options = get_option( 'chatling_ai_options', array() );
+	$delay   = isset( $options['teaser_delay'] ) ? absint( $options['teaser_delay'] ) : 3;
+	?>
+	<input
+		type="number"
+		id="chatling_ai_teaser_delay"
+		name="chatling_ai_options[teaser_delay]"
+		value="<?php echo esc_attr( $delay ); ?>"
+		min="0"
+		max="60"
+		style="width:70px;"
+	/>
+	<p class="description">
+		<?php esc_html_e( 'How many seconds after page load before the teaser appears. Set to 0 to show immediately.', 'chatling-ai' ); ?>
 	</p>
 	<?php
 }
