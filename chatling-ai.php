@@ -43,12 +43,13 @@ function chatling_ai_inject_script() {
 	echo '<script async data-id="' . esc_attr( $bot_id ) . '" id="chtl-script" type="text/javascript" src="https://chatling.ai/js/embed.js"></script>' . "\n";
 
 	// Teaser bubble.
-	$teaser_enabled = ! empty( $options['teaser_enabled'] );
-	$teaser_message = isset( $options['teaser_message'] ) ? $options['teaser_message'] : '';
-	$teaser_delay   = isset( $options['teaser_delay'] ) ? absint( $options['teaser_delay'] ) : 3;
+	$teaser_enabled   = ! empty( $options['teaser_enabled'] );
+	$teaser_message   = isset( $options['teaser_message'] ) ? $options['teaser_message'] : '';
+	$teaser_delay     = isset( $options['teaser_delay'] ) ? absint( $options['teaser_delay'] ) : 3;
+	$teaser_max_views = isset( $options['teaser_max_views'] ) ? absint( $options['teaser_max_views'] ) : 0;
 
 	if ( $teaser_enabled && ! empty( $teaser_message ) ) {
-		chatling_ai_render_teaser( $teaser_message, $teaser_delay );
+		chatling_ai_render_teaser( $teaser_message, $teaser_delay, $teaser_max_views );
 	}
 
 	echo "<!-- / Chatling AI -->\n\n";
@@ -58,10 +59,11 @@ add_action( 'wp_footer', 'chatling_ai_inject_script' );
 /**
  * Output the teaser bubble HTML, CSS, and JS.
  *
- * @param string $message The teaser message text.
- * @param int    $delay   Seconds before the bubble appears.
+ * @param string $message   The teaser message text.
+ * @param int    $delay     Seconds before the bubble appears.
+ * @param int    $max_views Max page loads to show the teaser (0 = until dismissed).
  */
-function chatling_ai_render_teaser( $message, $delay ) {
+function chatling_ai_render_teaser( $message, $delay, $max_views = 0 ) {
 	?>
 <style id="chatling-teaser-css">
 #chatling-teaser {
@@ -82,6 +84,20 @@ function chatling_ai_render_teaser( $message, $delay ) {
 	color: #222222;
 	box-sizing: border-box;
 }
+#chatling-teaser-title {
+	display: block;
+	font-size: 15px;
+	font-weight: 700;
+	line-height: 1.4;
+	margin: 0 0 6px;
+}
+#chatling-teaser-body {
+	display: block;
+	font-size: 12px;
+	font-weight: 400;
+	line-height: 1.45;
+	color: #444444;
+}
 #chatling-teaser-close {
 	position: absolute;
 	top: 8px;
@@ -101,12 +117,42 @@ function chatling_ai_render_teaser( $message, $delay ) {
 </style>
 <div id="chatling-teaser" role="status" aria-live="polite">
 	<button id="chatling-teaser-close" aria-label="<?php esc_attr_e( 'Close', 'chatling-ai' ); ?>">&times;</button>
-	<?php echo nl2br( esc_html( $message ) ); ?>
+	<?php
+	$lines = preg_split( '/\r\n|\r|\n/', $message );
+	$lines = array_values( array_filter( array_map( 'trim', $lines ), 'strlen' ) );
+	$title = array_shift( $lines );
+	$body  = implode( "\n", $lines );
+
+	if ( $title ) {
+		echo '<strong id="chatling-teaser-title">' . esc_html( $title ) . '</strong>';
+	}
+	if ( $body ) {
+		echo '<span id="chatling-teaser-body">' . nl2br( esc_html( $body ) ) . '</span>';
+	}
+	?>
 </div>
 <script id="chatling-teaser-js">
 (function () {
-	var STORAGE_KEY = 'chatling_teaser_dismissed';
-	if (localStorage.getItem(STORAGE_KEY)) return;
+	var DISMISS_KEY = 'chatling_teaser_dismissed';
+	var VIEWS_KEY = 'chatling_teaser_views';
+	var maxViews = <?php echo (int) $max_views; ?>;
+
+	if (localStorage.getItem(DISMISS_KEY)) return;
+
+	var views = parseInt(localStorage.getItem(VIEWS_KEY) || '0', 10);
+	if (isNaN(views) || views < 0) views = 0;
+
+	if (maxViews > 0 && views >= maxViews) {
+		localStorage.setItem(DISMISS_KEY, '1');
+		return;
+	}
+
+	views += 1;
+	localStorage.setItem(VIEWS_KEY, String(views));
+
+	if (maxViews > 0 && views >= maxViews) {
+		localStorage.setItem(DISMISS_KEY, '1');
+	}
 
 	var delay = <?php echo (int) $delay * 1000; ?>;
 	var teaser = document.getElementById('chatling-teaser');
@@ -118,7 +164,7 @@ function chatling_ai_render_teaser( $message, $delay ) {
 
 	closeBtn.addEventListener('click', function () {
 		teaser.style.display = 'none';
-		localStorage.setItem(STORAGE_KEY, '1');
+		localStorage.setItem(DISMISS_KEY, '1');
 	});
 }());
 </script>

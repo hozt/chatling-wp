@@ -90,6 +90,14 @@ function chatling_ai_register_settings() {
 		'chatling-ai',
 		'chatling_ai_teaser_section'
 	);
+
+	add_settings_field(
+		'chatling_ai_teaser_max_views',
+		__( 'Max page loads', 'chatling-ai' ),
+		'chatling_ai_field_teaser_max_views',
+		'chatling-ai',
+		'chatling_ai_teaser_section'
+	);
 }
 add_action( 'admin_init', 'chatling_ai_register_settings' );
 
@@ -102,11 +110,12 @@ add_action( 'admin_init', 'chatling_ai_register_settings' );
 function chatling_ai_sanitize_options( $input ) {
 	$output = array();
 
-	$output['enabled']        = ! empty( $input['enabled'] ) ? 1 : 0;
-	$output['chatbot_id']     = isset( $input['chatbot_id'] ) ? sanitize_text_field( $input['chatbot_id'] ) : '';
-	$output['teaser_enabled'] = ! empty( $input['teaser_enabled'] ) ? 1 : 0;
-	$output['teaser_message'] = isset( $input['teaser_message'] ) ? sanitize_textarea_field( $input['teaser_message'] ) : '';
-	$output['teaser_delay']   = isset( $input['teaser_delay'] ) ? absint( $input['teaser_delay'] ) : 3;
+	$output['enabled']           = ! empty( $input['enabled'] ) ? 1 : 0;
+	$output['chatbot_id']        = isset( $input['chatbot_id'] ) ? sanitize_text_field( $input['chatbot_id'] ) : '';
+	$output['teaser_enabled']    = ! empty( $input['teaser_enabled'] ) ? 1 : 0;
+	$output['teaser_message']    = isset( $input['teaser_message'] ) ? sanitize_textarea_field( $input['teaser_message'] ) : '';
+	$output['teaser_delay']      = isset( $input['teaser_delay'] ) ? absint( $input['teaser_delay'] ) : 3;
+	$output['teaser_max_views']  = isset( $input['teaser_max_views'] ) ? absint( $input['teaser_max_views'] ) : 0;
 
 	return $output;
 }
@@ -214,7 +223,7 @@ function chatling_ai_field_teaser_message() {
 		placeholder="<?php esc_attr_e( 'Hi there! 👋 How can we help you today?', 'chatling-ai' ); ?>"
 	><?php echo esc_textarea( $message ); ?></textarea>
 	<p class="description">
-		<?php esc_html_e( 'Text displayed in the teaser bubble. Emoji are supported.', 'chatling-ai' ); ?>
+		<?php esc_html_e( 'Text displayed in the teaser bubble. The first line is shown as a bold title; any lines after that appear in a smaller font. Emoji are supported.', 'chatling-ai' ); ?>
 	</p>
 	<?php
 }
@@ -237,6 +246,28 @@ function chatling_ai_field_teaser_delay() {
 	/>
 	<p class="description">
 		<?php esc_html_e( 'How many seconds after page load before the teaser appears. Set to 0 to show immediately.', 'chatling-ai' ); ?>
+	</p>
+	<?php
+}
+
+/**
+ * Render the teaser max page loads field.
+ */
+function chatling_ai_field_teaser_max_views() {
+	$options   = get_option( 'chatling_ai_options', array() );
+	$max_views = isset( $options['teaser_max_views'] ) ? absint( $options['teaser_max_views'] ) : 0;
+	?>
+	<input
+		type="number"
+		id="chatling_ai_teaser_max_views"
+		name="chatling_ai_options[teaser_max_views]"
+		value="<?php echo esc_attr( $max_views ); ?>"
+		min="0"
+		max="100"
+		style="width:70px;"
+	/>
+	<p class="description">
+		<?php esc_html_e( 'Show the teaser on this many page loads per visitor, then stop. Set to 0 to keep showing until the visitor closes it.', 'chatling-ai' ); ?>
 	</p>
 	<?php
 }
