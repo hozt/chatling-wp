@@ -75,8 +75,8 @@ function chatling_ai_render_teaser( $message, $delay, $max_views = 0 ) {
 	border-radius: 12px;
 	box-shadow: 0 4px 24px rgba(0, 0, 0, 0.15);
 	padding: 16px 40px 16px 20px;
-	max-width: 280px;
-	min-width: 180px;
+	max-width: 220px;
+	min-width: 160px;
 	z-index: 2147483646;
 	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 	font-size: 15px;
