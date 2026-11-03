@@ -4,7 +4,7 @@ Tags:              chatbot, chatling, ai, live chat, customer support
 Requires at least: 5.6
 Tested up to:      6.7
 Requires PHP:      7.4
-Stable tag:        1.0.0
+Stable tag:        1.1.2
 License:           GPLv2 or later
 License URI:       https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -19,7 +19,9 @@ Embed your Chatling.ai AI chatbot on every page of your WordPress site with a si
 * Simple admin settings page under **Settings → Chatling AI**
 * Enable / disable the widget with a single checkbox — no need to delete the plugin
 * Paste in your Chatbot ID and the embed script is automatically added to every front-end page
-* Zero bloat — no extra CSS, no JavaScript bundles, no database tables
+* Optional teaser bubble with delay and max page loads
+* Optionally use your site search box to open Chatling, and hide the floating chat icon
+* Lightweight — no JavaScript bundles or database tables; small inline CSS/JS only for the optional teaser, search and shortcode features
 * Fully compatible with block themes, classic themes, and page builders
 
 **How it works:**
@@ -64,10 +66,31 @@ No. This is an independent, open-source integration plugin. Chatling.ai is a sep
 
 == Changelog ==
 
+= 1.1.2 =
+* Added [chatling type="icon"] to show only a search icon that opens the chat.
+
+= 1.1.1 =
+* [chatling] search field is now typeable: press Enter to open the chat with your question copied to the clipboard.
+* Improved search field styling.
+
+= 1.1.0 =
+* Added teaser bubble with delay and max page loads.
+* Added option to open Chatling from the site search box and to hide the floating chat icon.
+* Added [chatling] shortcode.
+
 = 1.0.0 =
 * Initial release.
 
 == Upgrade Notice ==
+
+= 1.1.2 =
+Adds an icon-only [chatling type="icon"] option.
+
+= 1.1.1 =
+The [chatling] search field now accepts typed text.
+
+= 1.1.0 =
+Adds teaser bubble, search-as-chat, hide-icon option and [chatling] shortcode.
 
 = 1.0.0 =
 Initial release. No upgrade steps required.

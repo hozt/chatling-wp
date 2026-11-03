@@ -98,8 +98,90 @@ function chatling_ai_register_settings() {
 		'chatling-ai',
 		'chatling_ai_teaser_section'
 	);
+
+	// --- Search & icon section ---
+	add_settings_section(
+		'chatling_ai_search_section',
+		__( 'Search & Chat Icon', 'chatling-ai' ),
+		'chatling_ai_search_section_description',
+		'chatling-ai'
+	);
+
+	add_settings_field(
+		'chatling_ai_search_enabled',
+		__( 'Use Site Search for Chat', 'chatling-ai' ),
+		'chatling_ai_field_search_enabled',
+		'chatling-ai',
+		'chatling_ai_search_section'
+	);
+
+	add_settings_field(
+		'chatling_ai_search_selector',
+		__( 'Search CSS Selector', 'chatling-ai' ),
+		'chatling_ai_field_search_selector',
+		'chatling-ai',
+		'chatling_ai_search_section'
+	);
+
+	add_settings_field(
+		'chatling_ai_hide_icon',
+		__( 'Hide Chat Icon', 'chatling-ai' ),
+		'chatling_ai_field_hide_icon',
+		'chatling-ai',
+		'chatling_ai_search_section'
+	);
 }
 add_action( 'admin_init', 'chatling_ai_register_settings' );
+
+/**
+ * Search & icon section description.
+ */
+function chatling_ai_search_section_description() {
+	echo '<p>' . esc_html__( 'Open the Chatling chat window from your existing site search box instead of (or in addition to) the floating chat icon.', 'chatling-ai' ) . '</p>';
+}
+
+/**
+ * Render the search-as-chat toggle.
+ */
+function chatling_ai_field_search_enabled() {
+	$options = get_option( 'chatling_ai_options', array() );
+	?>
+	<label for="chatling_ai_search_enabled">
+		<input type="checkbox" id="chatling_ai_search_enabled" name="chatling_ai_options[search_enabled]" value="1" <?php checked( ! empty( $options['search_enabled'] ) ); ?> />
+		<?php esc_html_e( 'Clicking or submitting the site search opens Chatling instead of searching', 'chatling-ai' ); ?>
+	</label>
+	<?php
+}
+
+/**
+ * Render the search selector field.
+ */
+function chatling_ai_field_search_selector() {
+	$options  = get_option( 'chatling_ai_options', array() );
+	$selector = ! empty( $options['search_selector'] ) ? $options['search_selector'] : chatling_ai_default_search_selector();
+	?>
+	<input type="text" id="chatling_ai_search_selector" name="chatling_ai_options[search_selector]" value="<?php echo esc_attr( $selector ); ?>" class="regular-text code" />
+	<p class="description">
+		<?php esc_html_e( 'CSS selector matching your search input or form. Use your browser inspector to find it, e.g. input[type="search"], .header-search, #search-input.', 'chatling-ai' ); ?>
+	</p>
+	<?php
+}
+
+/**
+ * Render the hide-icon toggle.
+ */
+function chatling_ai_field_hide_icon() {
+	$options = get_option( 'chatling_ai_options', array() );
+	?>
+	<label for="chatling_ai_hide_icon">
+		<input type="checkbox" id="chatling_ai_hide_icon" name="chatling_ai_options[hide_icon]" value="1" <?php checked( ! empty( $options['hide_icon'] ) ); ?> />
+		<?php esc_html_e( 'Hide the floating chat icon (chat is opened only via the search box)', 'chatling-ai' ); ?>
+	</label>
+	<p class="description">
+		<?php esc_html_e( 'Only enable this if visitors have another way to open the chat: "Use Site Search for Chat" above, or a [chatling] shortcode on the page. Otherwise the chat cannot be opened.', 'chatling-ai' ); ?>
+	</p>
+	<?php
+}
 
 /**
  * Sanitize and validate options before saving.
@@ -116,6 +198,9 @@ function chatling_ai_sanitize_options( $input ) {
 	$output['teaser_message']    = isset( $input['teaser_message'] ) ? sanitize_textarea_field( $input['teaser_message'] ) : '';
 	$output['teaser_delay']      = isset( $input['teaser_delay'] ) ? absint( $input['teaser_delay'] ) : 3;
 	$output['teaser_max_views']  = isset( $input['teaser_max_views'] ) ? absint( $input['teaser_max_views'] ) : 0;
+	$output['search_enabled']    = ! empty( $input['search_enabled'] ) ? 1 : 0;
+	$output['search_selector']   = isset( $input['search_selector'] ) ? sanitize_text_field( $input['search_selector'] ) : '';
+	$output['hide_icon']         = ! empty( $input['hide_icon'] ) ? 1 : 0;
 
 	return $output;
 }
